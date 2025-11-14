@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radar de Mercado - Inteligência para Restaurantes</title>
+    <style>
+        /* Reset e Variáveis */
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --background-color: #f8fafc;
+            --surface-color: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background-color: var(--background-color);
+            min-height: 100vh;
+        }
+
+        /* Container Principal */
+        .app-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: 1.5rem 1rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        /* Navigation */
+        .nav {
+            background: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-button {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .nav-button:hover {
+            color: var(--primary-color);
+        }
+
+        .nav-button.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Pages */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface-color);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 3rem 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        /* Category Grid */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .category-card {
+            background: var(--surface-color);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-color);
+        }
+
+        .category-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .category-card h3 {
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .category-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            gap: 0.5rem;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: var(--surface-color);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #f8fafc;
+        }
+
+        .btn-large {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+        }
+
+        /* Dashboard Sections */
+        .section {
+            margin-bottom: 2rem;
+        }
+
+        .section h2 {
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        /* Market Overview */
+        .market-overview {
+            background: var(--surface-color);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .overview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .selected-category {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .category-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        /* KPIs Grid */
+        .kpis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: var(--surface-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .kpi-trend {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+
+        .trend-up {
+            color: var(--success-color);
+        }
+
+        .trend-down {
+            color: var(--error-color);
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+            background: var(--surface-color);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .competitors-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .competitors-table th,
+        .competitors-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .competitors-table th {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Insights Grid */
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .insight-card {
+            background: var(--surface-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--primary-color);
+        }
+
+        .insight-card h4 {
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .insight-card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Price Range Chart */
+        .price-chart {
+            background: var(--surface-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .chart-label {
+            width: 120px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .chart-value {
+            flex: 1;
+            height: 30px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .chart-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
+            border-radius: 4px;
+        }
+
+        .chart-percentage {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--surface-color);
+            padding: 1.5rem;
+            text-align: center;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border-color);
+            margin-top: auto;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 10000;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .notification.success {
+            background-color: #10b981;
+        }
+
+        .notification.error {
+            background-color: #ef4444;
+        }
+
+        .notification.info {
+            background-color: #3b82f6;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.75rem;
+            }
+
+            .hero h2 {
+                font-size: 2rem;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+                margin: 0;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .nav {
+                flex-direction: column;
+            }
+
+            .nav-button {
+                border-bottom: 1px solid var(--border-color);
+                border-left: 3px solid transparent;
+            }
+
+            .nav-button.active {
+                border-left-color: var(--primary-color);
+                border-bottom-color: var(--border-color);
+            }
+
+            .kpis-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+
+            .insights-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .overview-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .kpis-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .competitors-table th:nth-child(3),
+            .competitors-table td:nth-child(3),
+            .competitors-table th:nth-child(4),
+            .competitors-table td:nth-child(4),
+            .competitors-table th:nth-child(5),
+            .competitors-table td:nth-child(5) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Radar de Mercado</h1>
+            <p>Inteligência competitiva para o setor de alimentação</p>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav">
+            <button class="nav-button active" data-page="homePage">Início</button>
+            <button class="nav-button" data-page="explorePage">Explorar Dados</button>
+            <button class="nav-button" data-page="insightsPage">Insights</button>
+            <button class="nav-button" data-page="aboutPage">Sobre</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Home Page -->
+            <div id="homePage" class="page active">
+                <div class="hero">
+                    <h2>Descubra o Mercado de Alimentação</h2>
+                    <p>Análises de mercado em tempo real para ajudar seu negócio a crescer</p>
+                    <button class="btn btn-primary btn-large" id="exploreBtn">Explorar Dados Agora</button>
+                </div>
+
+                <div class="section">
+                    <h2 style="text-align: center; margin-bottom: 2rem;">Selecione sua Categoria</h2>
+                    <div class="category-grid">
+                        <div class="category-card" data-category="pizzaria">
+                            <div class="category-icon">🍕</div>
+                            <h3>Pizzaria</h3>
+                            <p>Análise de mercado para pizzarias e rodízios</p>
+                        </div>
+                        <div class="category-card" data-category="hamburgueria">
+                            <div class="category-icon">🍔</div>
+                            <h3>Hamburgueria</h3>
+                            <p>Dados sobre hambúrgueres artesanais e tradicionais</p>
+                        </div>
+                        <div class="category-card" data-category="restaurante">
+                            <div class="category-icon">🍽️</div>
+                            <h3>Restaurante</h3>
+                            <p>Análise completa para restaurantes em geral</p>
+                        </div>
+                        <div class="category-card" data-category="lanchonete">
+                            <div class="category-icon">🥪</div>
+                            <h3>Lanchonete</h3>
+                            <p>Dados sobre lanchonetes e food trucks</p>
+                        </div>
+                        <div class="category-card" data-category="cafeteria">
+                            <div class="category-icon">☕</div>
+                            <h3>Cafeteria</h3>
+                            <p>Mercado de cafés especiais e padarias</p>
+                        </div>
+                        <div class="category-card" data-category="sorveteria">
+                            <div class="category-icon">🍦</div>
+                            <h3>Sorveteria</h3>
+                            <p>Análise do mercado de sorvetes e açaís</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section" style="text-align: center; margin-top: 3rem;">
+                    <h3>Como Funciona?</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-top: 2rem;">
+                        <div>
+                            <h4>1. Selecione</h4>
+                            <p>Escolha a categoria do seu negócio</p>
+                        </div>
+                        <div>
+                            <h4>2. Explore</h4>
+                            <p>Analise dados de mercado em tempo real</p>
+                        </div>
+                        <div>
+                            <h4>3. Decida</h4>
+                            <p>Use insights para tomar melhores decisões</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Explore Page -->
+            <div id="explorePage" class="page">
+                <div class="market-overview">
+                    <div class="overview-header">
+                        <div class="selected-category">
+                            <span>Categoria Selecionada:</span>
+                            <span class="category-badge" id="currentCategory">Pizzaria</span>
+                        </div>
+                        <button class="btn btn-secondary" id="changeCategoryBtn">Alterar Categoria</button>
+                    </div>
+                    
+                    <div class="kpis-grid" id="marketKpis">
+                        <!-- KPIs serão carregados via JS -->
+                    </div>
+                </div>
+
+                <section class="section">
+                    <h2>Faixa de Preços no Mercado</h2>
+                    <div class="price-chart">
+                        <div class="chart-bar">
+                            <div class="chart-label">Econômico (até R$ 30)</div>
+                            <div class="chart-value">
+                                <div class="chart-fill" style="width: 25%;"></div>
+                                <span class="chart-percentage">25%</span>
+                            </div>
+                        </div>
+                        <div class="chart-bar">
+                            <div class="chart-label">Médio (R$ 30-60)</div>
+                            <div class="chart-value">
+                                <div class="chart-fill" style="width: 45%;"></div>
+                                <span class="chart-percentage">45%</span>
+                            </div>
+                        </div>
+                        <div class="chart-bar">
+                            <div class="chart-label">Premium (R$ 60+)</div>
+                            <div class="chart-value">
+                                <div class="chart-fill" style="width: 30%;"></div>
+                                <span class="chart-percentage">30%</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h2>Principais Concorrentes</h2>
+                    <div class="table-container">
+                        <table class="competitors-table" id="competitorsTable">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Avaliação</th>
+                                    <th>Pedidos/Mês</th>
+                                    <th>Preço Médio</th>
+                                    <th>Tendência</th>
+                                </tr>
+                            </thead>
+                            <tbody id="competitorsTableBody">
+                                <!-- Dados carregados via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Insights Page -->
+            <div id="insightsPage" class="page">
+                <div class="market-overview">
+                    <div class="selected-category">
+                        <span>Insights para:</span>
+                        <span class="category-badge" id="insightsCategory">Pizzaria</span>
+                    </div>
+                </div>
+
+                <section class="section">
+                    <h2>Recomendações Estratégicas</h2>
+                    <div class="insights-grid" id="insightsGrid">
+                        <!-- Insights carregados via JS -->
+                    </div>
+                </section>
+
+                <section class="section">
+                    <h2>Oportunidades de Mercado</h2>
+                    <div class="kpis-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-value">+15%</div>
+                            <div class="kpi-label">Crescimento no Segmento</div>
+                            <div class="kpi-trend trend-up">↗ Tendência positiva</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-value">R$ 45</div>
+                            <div class="kpi-label">Ticket Médio Ideal</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-value">19h-21h</div>
+                            <div class="kpi-label">Horário de Pico</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-value">32%</div>
+                            <div class="kpi-label">Pedidos por Delivery</div>
+                            <div class="kpi-trend trend-up">↗ Crescimento</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- About Page -->
+            <div id="aboutPage" class="page">
+                <div class="card">
+                    <h2 style="text-align: center; margin-bottom: 2rem;">Sobre o Radar de Mercado</h2>
+                    
+                    <div style="text-align: center; margin-bottom: 2rem;">
+                        <p>O Radar de Mercado é uma plataforma de inteligência competitiva desenvolvida para ajudar negócios do setor de alimentação a tomar decisões baseadas em dados.</p>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+                        <div>
+                            <h4>📊 Dados em Tempo Real</h4>
+                            <p>Análises atualizadas constantemente com informações do mercado</p>
+                        </div>
+                        <div>
+                            <h4>🎯 Insights Acionáveis</h4>
+                            <p>Recomendações práticas para melhorar seu negócio</p>
+                        </div>
+                        <div>
+                            <h4>📈 Tendências de Mercado</h4>
+                            <p>Identificação de oportunidades e ameaças no segmento</p>
+                        </div>
+                    </div>
+
+                    <div style="background: #f8fafc; padding: 1.5rem; border-radius: 8px; margin-top: 2rem;">
+                        <h4 style="margin-bottom: 1rem;">Próximos Passos</h4>
+                        <p>Esta é uma versão demonstrativa da plataforma. Em breve teremos:</p>
+                        <ul style="margin-top: 1rem; padding-left: 1.5rem;">
+                            <li>Dados específicos por região</li>
+                            <li>Análises comparativas detalhadas</li>
+                            <li>Relatórios personalizados</li>
+                            <li>Alertas de mercado</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2024 Radar de Mercado. Plataforma demonstrativa.</p>
+        </footer>
+    </div>
+
+    <script>
+        // =============================================
+        // Dados da Aplicação
+        // =============================================
+        const marketData = {
+            pizzaria: {
+                name: "Pizzaria",
+                kpis: [
+                    { label: "Ticket Médio", value: "R$ 52", trend: 5 },
+                    { label: "Pedidos/Mês", value: "1.2k", trend: 8 },
+                    { label: "Avaliação Média", value: "4.3", trend: 2 },
+                    { label: "Novas Aberturas", value: "12", trend: 15 }
+                ],
+                competitors: [
+                    { name: "Pizza Prime", rating: 4.7, orders: 850, price: 58, trend: 12 },
+                    { name: "Forno da Nonna", rating: 4.5, orders: 720, price: 45, trend: 5 },
+                    { name: "Slice & Dice", rating: 4.2, orders: 650, price: 52, trend: -2 },
+                    { name: "Pizza Art", rating: 4.4, orders: 580, price: 48, trend: 8 }
+                ],
+                insights: [
+                    {
+                        title: "Oportunidade em Massas Integrais",
+                        description: "32% dos consumidores buscam opções mais saudáveis. Massas integrais têm crescimento de 25%."
+                    },
+                    {
+                        title: "Delivery Premium",
+                        description: "Clientes pagam 18% a mais por embalagens premium e experiência de entrega diferenciada."
+                    },
+                    {
+                        title: "Combos Familiares",
+                        description: "Combos para 4+ pessoas têm 40% mais pedidos aos finais de semana."
+                    }
+                ]
+            },
+            hamburgueria: {
+                name: "Hamburgueria",
+                kpis: [
+                    { label: "Ticket Médio", value: "R$ 38", trend: 7 },
+                    { label: "Pedidos/Mês", value: "1.8k", trend: 12 },
+                    { label: "Avaliação Média", value: "4.5", trend: 3 },
+                    { label: "Novas Aberturas", value: "18", trend: 22 }
+                ],
+                competitors: [
+                    { name: "Burger Art", rating: 4.8, orders: 1200, price: 42, trend: 15 },
+                    { name: "The Beef", rating: 4.6, orders: 950, price: 38, trend: 8 },
+                    { name: "Smash House", rating: 4.4, orders: 820, price: 35, trend: 5 },
+                    { name: "Burger Grill", rating: 4.3, orders: 780, price: 32, trend: -3 }
+                ],
+                insights: [
+                    {
+                        title: "Hambúrgueres Plant-Based",
+                        description: "Demanda por opções vegetais cresceu 45% no último ano."
+                    },
+                    {
+                        title: "Experiência Gourmet",
+                        description: "Clientes valorizam ingredientes premium e apresentação diferenciada."
+                    },
+                    {
+                        title: "Combos de Bebidas",
+                        description: "Combos com bebidas artesanais aumentam ticket em 28%."
+                    }
+                ]
+            },
+            restaurante: {
+                name: "Restaurante",
+                kpis: [
+                    { label: "Ticket Médio", value: "R$ 68", trend: 4 },
+                    { label: "Pedidos/Mês", value: "800", trend: 6 },
+                    { label: "Avaliação Média", value: "4.2", trend: 1 },
+                    { label: "Novas Aberturas", value: "8", trend: 10 }
+                ],
+                competitors: [
+                    { name: "Sabor & Arte", rating: 4.6, orders: 650, price: 75, trend: 8 },
+                    { name: "Mesa Paulista", rating: 4.4, orders: 520, price: 62, trend: 3 },
+                    { name: "Gourmet Place", rating: 4.3, orders: 480, price: 58, trend: -1 },
+                    { name: "Sabores do Chef", rating: 4.5, orders: 420, price: 72, trend: 6 }
+                ],
+                insights: [
+                    {
+                        title: "Pratos Signature",
+                        description: "Pratos exclusivos do chef geram 35% mais engajamento nas redes sociais."
+                    },
+                    {
+                        title: "Experiência Temática",
+                        description: "Noites temáticas aumentam frequência em 22%."
+                    },
+                    {
+                        title: "Cardápio Sazonal",
+                        description: "Ingredientes sazonais melhoram margem em 18%."
+                    }
+                ]
+            },
+            lanchonete: {
+                name: "Lanchonete",
+                kpis: [
+                    { label: "Ticket Médio", value: "R$ 25", trend: 3 },
+                    { label: "Pedidos/Mês", value: "2.2k", trend: 9 },
+                    { label: "Avaliação Média", value: "4.1", trend: 2 },
+                    { label: "Novas Aberturas", value: "15", trend: 18 }
+                ],
+                competitors: [
+                    { name: "Lanche Rápido", rating: 4.3, orders: 1500, price: 22, trend: 5 },
+                    { name: "Sanduíche & Cia", rating: 4.2, orders: 1350, price: 25, trend: 3 },
+                    { name: "Tasty Bites", rating: 4.4, orders: 1200, price: 28, trend: 8 },
+                    { name: "Fast & Fresh", rating: 4.1, orders: 1100, price: 20, trend: -2 }
+                ],
+                insights: [
+                    {
+                        title: "Lances Criativos",
+                        description: "Sanduíches com ingredientes inovadores têm 40% mais compartilhamentos."
+                    },
+                    {
+                        title: "Atendimento Express",
+                        description: "Tempo de espera abaixo de 10 minutos aumenta avaliações em 1 estrela."
+                    },
+                    {
+                        title: "Combos Econômicos",
+                        description: "Combos para o dia a dia representam 60% das vendas."
+                    }
+                ]
+            },
+            cafeteria: {
+                name: "Cafeteria",
+                kpis: [
+                    { label: "Ticket Médio", value: "R$ 18", trend: 6 },
+                    { label: "Pedidos/Mês", value: "1.5k", trend: 14 },
+                    { label: "Avaliação Média", value: "4.6", trend: 4 },
+                    { label: "Novas Aberturas", value: "20", trend: 25 }
+                ],
+                competitors: [
+                    { name: "Coffee Lab", rating: 4.8, orders: 1100, price: 22, trend: 12 },
+                    { name: "Brew Masters", rating: 4.7, orders: 950, price: 20, trend: 8 },
+                    { name: "Arabica House", rating: 4.5, orders: 820, price: 18, trend: 5 },
+                    { name: "Café & Prosa", rating: 4.6, orders: 780, price: 16, trend: 3 }
+                ],
+                insights: [
+                    {
+                        title: "Cafés Especiais",
+                        description: "Cliente paga 35% a mais por cafés de origem única e processo especial."
+                    },
+                    {
+                        title: "Ambiente de Trabalho",
+                        description: "Espaços com Wi-Fi e tomadas têm 50% mais permanência."
+                    },
+                    {
+                        title: "Produtos Locais",
+                        description: "Parcerias com produtores locais aumentam engajamento em 28%."
+                    }
+                ]
+            },
+            sorveteria: {
+                name: "Sorveteria",
+                kpis: [
+                    { label: "Ticket Médio", value: "R$ 22", trend: 8 },
+                    { label: "Pedidos/Mês", value: "1.9k", trend: 16 },
+                    { label: "Avaliação Média", value: "4.4", trend: 3 },
+                    { label: "Novas Aberturas", value: "14", trend: 20 }
+                ],
+                competitors: [
+                    { name: "Gelato Art", rating: 4.7, orders: 1300, price: 25, trend: 15 },
+                    { name: "Ice Cream Heaven", rating: 4.5, orders: 1150, price: 22, trend: 9 },
+                    { name: "Frozen Delight", rating: 4.3, orders: 980, price: 20, trend: 4 },
+                    { name: "Sweet Scoops", rating: 4.4, orders: 850, price: 18, trend: 2 }
+                ],
+                insights: [
+                    {
+                        title: "Sabores Veganos",
+                        description: "Demanda por opções veganas cresceu 65% no último ano."
+                    },
+                    {
+                        title: "Sobremesas Criativas",
+                        description: "Combinações inusitadas geram 3x mais engajamento no Instagram."
+                    },
+                    {
+                        title: "Eventos Temáticos",
+                        description: "Noites de degustação aumentam vendas em 40%."
+                    }
+                ]
+            }
+        };
+
+        // =============================================
+        // Gerenciamento de UI
+        // =============================================
+        class UIManager {
+            constructor() {
+                this.currentCategory = 'pizzaria';
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.loadCategoryData(this.currentCategory);
+            }
+
+            setupEventListeners() {
+                // Navegação
+                document.querySelectorAll('.nav-button').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const page = e.target.getAttribute('data-page');
+                        this.showPage(page);
+                        
+                        // Update active nav
+                        document.querySelectorAll('.nav-button').forEach(btn => {
+                            btn.classList.remove('active');
+                        });
+                        e.target.classList.add('active');
+                    });
+                });
+
+                // Botão explorar
+                document.getElementById('exploreBtn').addEventListener('click', () => {
+                    this.showPage('explorePage');
+                    document.querySelector('.nav-button[data-page="explorePage"]').click();
+                });
+
+                // Cards de categoria
+                document.querySelectorAll('.category-card').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        const category = e.currentTarget.getAttribute('data-category');
+                        this.selectCategory(category);
+                        this.showPage('explorePage');
+                        document.querySelector('.nav-button[data-page="explorePage"]').click();
+                    });
+                });
+
+                // Botão alterar categoria
+                document.getElementById('changeCategoryBtn').addEventListener('click', () => {
+                    this.showPage('homePage');
+                    document.querySelector('.nav-button[data-page="homePage"]').click();
+                });
+            }
+
+            showPage(pageId) {
+                // Hide all pages
+                document.querySelectorAll('.page').forEach(page => {
+                    page.classList.remove('active');
+                });
+                
+                // Show target page
+                document.getElementById(pageId).classList.add('active');
+            }
+
+            selectCategory(category) {
+                this.currentCategory = category;
+                this.loadCategoryData(category);
+            }
+
+            loadCategoryData(category) {
+                const data = marketData[category];
+                if (!data) return;
+
+                // Atualiza categoria atual
+                document.getElementById('currentCategory').textContent = data.name;
+                document.getElementById('insightsCategory').textContent = data.name;
+
+                // Atualiza KPIs
+                this.updateKPIs(data.kpis);
+
+                // Atualiza concorrentes
+                this.updateCompetitors(data.competitors);
+
+                // Atualiza insights
+                this.updateInsights(data.insights);
+            }
+
+            updateKPIs(kpis) {
+                const kpisGrid = document.getElementById('marketKpis');
+                if (!kpisGrid) return;
+
+                kpisGrid.innerHTML = '';
+
+                kpis.forEach(kpi => {
+                    const card = document.createElement('div');
+                    card.className = 'kpi-card';
+                    
+                    const trendClass = kpi.trend >= 0 ? 'trend-up' : 'trend-down';
+                    const trendIcon = kpi.trend >= 0 ? '↗' : '↘';
+                    
+                    card.innerHTML = `
+                        <div class="kpi-value">${kpi.value}</div>
+                        <div class="kpi-label">${kpi.label}</div>
+                        <div class="kpi-trend ${trendClass}">
+                            ${trendIcon} ${Math.abs(kpi.trend)}%
+                        </div>
+                    `;
+
+                    kpisGrid.appendChild(card);
+                });
+            }
+
+            updateCompetitors(competitors) {
+                const tableBody = document.getElementById('competitorsTableBody');
+                if (!tableBody) return;
+
+                tableBody.innerHTML = '';
+                
+                competitors.forEach(competitor => {
+                    const row = document.createElement('tr');
+                    
+                    const trendClass = competitor.trend >= 0 ? 'trend-up' : 'trend-down';
+                    const trendIcon = competitor.trend >= 0 ? '↗' : '↘';
+                    
+                    row.innerHTML = `
+                        <td>${competitor.name}</td>
+                        <td>${competitor.rating}/5</td>
+                        <td>${competitor.orders.toLocaleString()}</td>
+                        <td>R$ ${competitor.price}</td>
+                        <td><span class="kpi-trend ${trendClass}">${trendIcon} ${Math.abs(competitor.trend)}%</span></td>
+                    `;
+
+                    tableBody.appendChild(row);
+                });
+            }
+
+            updateInsights(insights) {
+                const insightsGrid = document.getElementById('insightsGrid');
+                if (!insightsGrid) return;
+
+                insightsGrid.innerHTML = '';
+
+                insights.forEach(insight => {
+                    const card = document.createElement('div');
+                    card.className = 'insight-card';
+                    
+                    card.innerHTML = `
+                        <h4>${insight.title}</h4>
+                        <p>${insight.description}</p>
+                    `;
+
+                    insightsGrid.appendChild(card);
+                });
+            }
+
+            showNotification(message, type = 'info') {
+                // Remove existing notifications
+                const existingNotification = document.querySelector('.notification');
+                if (existingNotification) {
+                    existingNotification.remove();
+                }
+
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.textContent = message;
+
+                document.body.appendChild(notification);
+
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 5000);
+            }
+        }
+
+        // =============================================
+        // Inicialização da Aplicação
+        // =============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            const uiManager = new UIManager();
+            
+            // Adiciona alguns dados iniciais
+            uiManager.showNotification('Bem-vindo ao Radar de Mercado! Selecione uma categoria para começar.', 'info');
+        });
+    </script>
+</body>
+</html>
